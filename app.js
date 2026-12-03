@@ -151,7 +151,7 @@
   function series(id) {
     var r = rows('body_year'); if (!r) return null;
     if (!cache.by || cache.byN !== r.length) { cache.byN = r.length; cache.by = d3.group(r, function (d) { return d.id; }); }
-    return (cache.by.get(id) || []).map(function (d) { return { year: +d.year, mss: String(d.sensor).indexOf('MSS') >= 0, v: num(d.max_water_ha), su: num(d.summer_ha), lo: num(d.low_ha), hi: num(d.high_ha) }; }).sort(function (a, b) { return a.year - b.year; });
+    return (cache.by.get(id) || []).map(function (d) { return { year: +d.year, mss: String(d.sensor).indexOf('MSS') >= 0, v: num(d.max_water_ha), on: num(d.oct_nov_ha), su: num(d.summer_ha), lo: num(d.low_ha), hi: num(d.high_ha) }; }).sort(function (a, b) { return a.year - b.year; });
   }
   dash.draw('bchart', function (el) {
     var b = current(), s = b ? series(b.id) : null;
@@ -159,7 +159,8 @@
     el.replaceChildren();
     var w = Math.max(280, el.clientWidth || 480), h = 300, m = { t: 12, r: 14, b: 26, l: 46 };
     var tm = s.filter(function (d) { return !d.mss; }), ms = s.filter(function (d) { return d.mss && isFinite(d.v); });
-    var top = d3.max(s, function (d) { return Math.max(isFinite(d.v) ? d.v : 0, isFinite(d.hi) ? d.hi : 0); }) || 1;
+    var seen = tm.filter(function (d) { return isFinite(d.v); }).length, thin = tm.length > 0 && seen < tm.length / 2 && tm.some(function (d) { return isFinite(d.on); });
+    var top = d3.max(s, function (d) { return Math.max(isFinite(d.v) ? d.v : 0, isFinite(d.hi) ? d.hi : 0, thin && isFinite(d.on) ? d.on : 0); }) || 1;
     var x = d3.scaleLinear().domain([1971, 2022]).range([m.l, w - m.r]), y = d3.scaleLinear().domain([0, top * 1.08]).nice().range([h - m.b, m.t]);
     var svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + w + ' ' + h).attr('role', 'img').attr('aria-label', 'Water spread of ' + b.label + ' by year, in hectares');
     svg.append('g').attr('class', 'bw-grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y).attr('y2', y);
@@ -169,17 +170,19 @@
     var line = d3.line().defined(function (d) { return isFinite(d.v); }).x(function (d) { return x(d.year); }).y(function (d) { return y(d.v); });
     var sline = d3.line().defined(function (d) { return isFinite(d.su); }).x(function (d) { return x(d.year); }).y(function (d) { return y(d.su); });
     svg.append('path').datum(tm).attr('d', sline).style('fill', 'none').style('stroke', 'var(--cds-chart-muted)').style('stroke-width', 1.5).style('stroke-dasharray', '4 3');
+    if (thin) svg.append('path').datum(tm).attr('d', d3.line().defined(function (d) { return isFinite(d.on); }).x(function (d) { return x(d.year); }).y(function (d) { return y(d.on); })).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 1.2).style('opacity', 0.65);
     svg.append('path').datum(tm).attr('d', line).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2);
     svg.append('g').selectAll('line').data(ms.filter(function (d) { return isFinite(d.lo) && isFinite(d.hi); })).join('line').attr('x1', function (d) { return x(d.year); }).attr('x2', function (d) { return x(d.year); }).attr('y1', function (d) { return y(d.lo); }).attr('y2', function (d) { return y(d.hi); }).style('stroke', dash.colors[0]).style('stroke-width', 1.5);
     svg.append('g').selectAll('circle').data(ms).join('circle').attr('cx', function (d) { return x(d.year); }).attr('cy', function (d) { return y(d.v); }).attr('r', 3.5).style('fill', dash.colors[0]);
     var T = tip(el), dot = svg.append('circle').attr('r', 4).style('fill', 'none').style('stroke', 'var(--color-fg)').style('display', 'none');
-    var pts = s.filter(function (d) { return isFinite(d.v); });
+    var pts = s.filter(function (d) { return isFinite(d.v) || (thin && isFinite(d.on)); });
+    if (thin) { var nt = document.createElement('p'); nt.className = 'bw-sub'; nt.textContent = 'In most years the satellite could not see the whole of this water body, often because plants cover the water. The thin line is its October and November reading, which is a low estimate.'; el.appendChild(nt); }
     svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', w - m.l - m.r).attr('height', h - m.t - m.b).style('fill', 'transparent')
       .on('pointermove', function (e) {
         if (!pts.length) return; var p = d3.pointer(e, el), sx = d3.pointer(e, svg.node())[0], yr = x.invert(sx);
         var d = pts.reduce(function (a, c) { return Math.abs(c.year - yr) < Math.abs(a.year - yr) ? c : a; });
-        dot.style('display', null).attr('cx', x(d.year)).attr('cy', y(d.v));
-        var lines = [String(d.year), 'Largest spread: ' + ha(d.v) + ' ha'];
+        var yv = isFinite(d.v) ? d.v : d.on; dot.style('display', null).attr('cx', x(d.year)).attr('cy', y(yv));
+        var lines = [String(d.year), isFinite(d.v) ? 'Largest spread: ' + ha(d.v) + ' ha' : 'October-November: ' + ha(d.on) + ' ha'];
         if (d.mss) lines.push('Likely range ' + ha(d.lo) + ' to ' + ha(d.hi) + ' ha (60 m sensor)');
         if (isFinite(d.su)) lines.push('April-May: ' + ha(d.su) + ' ha');
         T.show(lines, p[0], p[1]);

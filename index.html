@@ -87,11 +87,11 @@ select.dash-select{font:inherit;color:var(--color-fg);background-color:var(--col
  <div class="bw-card" id="card-pasture"><div class="bw-card-l">Pasture in land records, share of district, 2011</div><div class="bw-big"><span data-draw="c-past" data-source="records" data-field="pasture_pct" data-where="period=2011">—</span>%</div><div class="bw-card-l bw-only-banswara">It was <span data-draw="c-past0" data-source="records" data-field="pasture_pct" data-where="period=1960-61">—</span>% in 1960-61</div></div>
 </div>
 
-<h2 class="bw-h2" id="find-h">Find a village or a water body</h2>
+<h2 class="bw-h2" id="find-h">Find a village, a talab or a river</h2>
 <p class="bw-sub">Type a name. Add the tehsil to narrow it, for example <span class="bw-eg">Talwara Banswara</span>. Pick a result to see its people, its land records, its land cover and its water bodies.</p>
-<div class="bw-ctl"><label>Name<input class="bw-input bw-find" id="bw-find" type="search" placeholder="Village or talab name" autocomplete="off"></label></div>
+<div class="bw-ctl"><label>Name<input class="bw-input bw-find" id="bw-find" type="search" placeholder="Village, talab or river name" autocomplete="off"></label></div>
 <div class="bw-res" id="find-results" data-draw="sres" data-source="villages bodies"></div>
-<div id="village-profile" data-draw="vprof" data-source="villages village_year bodies"></div>
+<div id="village-profile" data-draw="vprof" data-source="villages village_year bodies body_year"></div>
 
 <h2 class="bw-h2" id="movers-h">Which tanks changed most since 1975-76</h2>
 <p class="bw-sub">Wet-year water spread then and now, for tanks of 5 hectares or more. Click one to see it year by year. The 1975-76 figure comes from a coarser 60 m sensor, so read a fall of less than a third with care.</p>
@@ -196,8 +196,8 @@ select.dash-select{font:inherit;color:var(--color-fg);background-color:var(--col
 <p class="bw-foot">Data and code: <a href="https://github.com/joshijeet02/banswara-water-forest-commons">github.com/joshijeet02/banswara-water-forest-commons</a>. Sources: JRC Global Surface Water (EC JRC/Google), Landsat (USGS/NASA), GLC_FCS30D land cover, CHIRPS v3 rainfall, Census of India handbooks and village directories, Rajasthan District Gazetteer 1974, DataMeet village boundaries, OpenStreetMap contributors. Built December 2026.</p>
 </div>
 <script src="d3.min.js"></script>
-<script src="shim.js?v=6"></script>
-<script src="app.js?v=6"></script>
-<script src="search.js?v=6"></script>
+<script src="shim.js?v=7"></script>
+<script src="app.js?v=7"></script>
+<script src="search.js?v=7"></script>
 </body>
 </html>

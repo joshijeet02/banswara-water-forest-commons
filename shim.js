@@ -22,7 +22,7 @@
     onData: function (fn) { fn(); }, params: function () { return {}; }, setParams: function () {}, resetParams: function () {}, setLink: function () {}, refresh: function () {}
   };
   function load(id) {
-    return fetch('data/' + DIST + '/' + FILES[id] + '?v=6').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
+    return fetch('data/' + DIST + '/' + FILES[id] + '?v=7').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
       var rows = d3.csvParse(t); rows.forEach(function (r) { for (var k in r) if (r[k] === '') r[k] = null; });
       store[id] = { status: 'ok', data: rows };
     }).catch(function () { store[id] = { status: id === 'boundary' ? 'ok' : 'error', data: [] }; });
@@ -41,13 +41,14 @@
     });
   }
   function applyHash() {
+    var r = /^#r=(.+)$/.exec(location.hash || ''); if (r && window.bwOpenRiver) { window.bwOpenRiver(decodeURIComponent(r[1])); var tr = document.querySelector('#find-h'); if (tr) tr.scrollIntoView(); return; }
     var m = /^#([bv])=([A-Za-z0-9]+)$/.exec(location.hash || ''); if (!m) return;
     if (m[1] === 'b' && window.bwPick) window.bwPick(m[2]);
     if (m[1] === 'v' && window.bwOpenVillage) { window.bwOpenVillage(m[2]); var t = document.querySelector('#find-h'); if (t) t.scrollIntoView(); }
   }
   window.addEventListener('DOMContentLoaded', function () {
     ready = true; runAll();
-    fetch('data/districts.json?v=6').then(function (r) { return r.json(); }).then(chrome).catch(function () {});
+    fetch('data/districts.json?v=7').then(function (r) { return r.json(); }).then(chrome).catch(function () {});
     Promise.all(Object.keys(FILES).map(function (id) { return load(id).then(runAll); })).then(applyHash);
     var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(runAll, 200); });
   });
