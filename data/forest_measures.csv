@@ -1,0 +1,10 @@
+measure,year,hectares,basis
+Hansen Global Forest Change; canopy 10%+ taller than 5 m,2000,453,30 m Landsat
+Forest Survey of India; ISFR 2021 forest cover,2021,26861,23.5 m satellite; canopy 10%+ on 1 ha+
+Forest Survey of India; ISFR 2021 scrub,2021,6017,
+GLC_FCS30D land cover; forest classes,1985,80986,30 m Landsat
+GLC_FCS30D land cover; forest classes,2000,76338,
+GLC_FCS30D land cover; forest classes,2021,107974,
+Land records; area classed as forest,1965,50000,Gazetteer; district 507000 ha
+Land records; area classed as forest,1988,102171,DCHB 1991; district 506670 ha
+Land records; area classed as forest,2011,93253,Census Village Directory; district 452799 ha

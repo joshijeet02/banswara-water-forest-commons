@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banswara: water bodies, forest and commons, 1960 to 2022</title>
+<meta name="description" content="Fifty years of water bodies, forest and common land in Banswara district, Rajasthan, from satellite images and land records.">
+</head>
+<body>
+<style>
+:root{--color-fg:#1c1c1a;--color-fg-muted:#6b6a65;--color-bg:#faf9f5;--color-panel:#ffffff;--color-border-line:#e3e1d8;--color-ok:#2e7d4f;--color-warn:#b7791f;--color-bad:#b3261e;--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;--cds-font-size-caption:13px;--cds-font-size-body:16px;--cds-font-size-heading:21px;--cds-font-size-title:30px;--cds-font-weight-medium:600;--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:22px;--cds-gap-xl:38px;--cds-pad-lg:16px;--cds-radius:8px;--cds-chart-muted:#a8a69c;--cds-chart-status-critical:#c0392b;--cds-chart-grid:#ebe9e1;--cds-chart-axis:#c9c7bd;--cds-text-secondary:#6b6a65;--cds-surface-popover:#ffffff;--cds-border:#d9d7ce;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.12)}
+@media (prefers-color-scheme:dark){:root{--color-fg:#ecebe6;--color-fg-muted:#a3a199;--color-bg:#1b1b19;--color-panel:#252523;--color-border-line:#3a3a36;--cds-chart-muted:#77756d;--cds-chart-grid:#30302d;--cds-chart-axis:#4a4a45;--cds-text-secondary:#a3a199;--cds-surface-popover:#2b2b28;--cds-border:#45453f}}
+body{margin:0;padding:24px 18px 60px;background:var(--color-bg)}
+select.dash-select{font:inherit;color:var(--color-fg);background-color:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 8px;max-width:100%}
+.bw-foot{margin-top:28px;font-size:13px;color:var(--color-fg-muted);max-width:90ch;line-height:1.5}.bw-foot a{color:inherit}
+.bw{max-width:1120px;margin:0 auto;color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body)}
+.bw-h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0 0 var(--cds-gap-sm)}
+.bw-lede{margin:0 0 var(--cds-gap-lg);max-width:72ch;line-height:1.5}
+.bw-h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-xl) 0 var(--cds-gap-xs)}
+.bw-h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-xs)}
+.bw-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-md);max-width:84ch;line-height:1.5}
+.bw-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--cds-gap-md)}
+.bw-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.bw-card-l{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.bw-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;margin:var(--cds-gap-xs) 0}
+.bw-ctl{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:center;margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-caption)}
+.bw-ctl label{display:flex;flex-direction:column;gap:2px;color:var(--color-fg-muted)}
+.bw-input{font:inherit;color:var(--color-fg);background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 8px;min-width:160px}
+.bw-btn{font:inherit;color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 14px;cursor:pointer}
+.bw-range{flex:1 1 220px;min-width:160px}
+.bw-year{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;min-width:3.2em}
+.bw-chart{position:relative;min-height:300px;width:100%}
+.bw-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.bw-chart text{font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary);font-family:var(--font-anthropic-sans)}
+.bw-chart .bw-axis line,.bw-chart .bw-axis path{stroke:var(--cds-chart-axis)}
+.bw-chart .bw-grid line{stroke:var(--cds-chart-grid)}
+.bw-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);max-width:240px;z-index:2;line-height:1.4}
+.bw-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--cds-gap-lg);align-items:start}
+.bw-scroll{overflow:auto;max-height:420px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.bw-wide{overflow-x:auto}
+.bw-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.bw-table th{position:sticky;top:0;background:var(--color-panel);text-align:left;font-weight:var(--cds-font-weight-medium);padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.bw-table td{padding:5px 8px;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.bw-table td.bw-num,.bw-table th.bw-num{text-align:right}
+.bw-table tr.bw-pick{cursor:pointer}
+.bw-table tr.bw-on td{background:var(--color-panel);font-weight:var(--cds-font-weight-medium)}
+.bw-name{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-heading);margin:0}
+.bw-meta{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:2px 0 var(--cds-gap-sm)}
+.bw-err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
+.bw-notes{margin-top:var(--cds-gap-xl);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);max-width:90ch;line-height:1.5}
+.bw-notes summary{cursor:pointer;color:var(--color-fg)}
+</style>
+<div class="bw">
+<h1 class="bw-h1" id="title">Banswara: water bodies, forest and commons</h1>
+<p class="bw-lede" id="takeaway">In wet years the <b data-draw="p-n" data-source="panel" data-field="panel_n" data-row="0">—</b> larger tanks of Banswara spread over <b data-draw="p-now" data-source="panel" data-field="wet_2013_19" data-row="0">—</b> hectares. The same tanks covered about <b data-draw="p-then" data-source="panel" data-field="wet_1975_76" data-row="0">—</b> hectares in 1975-76. The total has held for fifty years. The tanks behind it have changed a lot.</p>
+
+<div class="bw-cards" id="cards">
+ <div class="bw-card" id="card-shrunk"><div class="bw-card-l">Tanks that lost half their spread since 1975-76</div><div class="bw-big" data-draw="c-shrunk" data-source="status_counts" data-field="n" data-where="status=shrunk by half or more since 1975-76">—</div><div class="bw-card-l">Wet years compared: 1975-76 against 2013 and 2019</div></div>
+ <div class="bw-card" id="card-built"><div class="bw-card-l">Tanks that appeared between 1977 and 1994</div><div class="bw-big" data-draw="c-built" data-source="status_counts" data-field="n" data-where="status=built 1977-1994">—</div><div class="bw-card-l">Dry in 1975-76, holding water by 1994-96</div></div>
+ <div class="bw-card" id="card-new"><div class="bw-card-l">Water bodies new since the mid-1990s</div><div class="bw-big" data-draw="c-new" data-source="status_counts" data-field="n" data-where="status=new since mid-1990s">—</div><div class="bw-card-l">No water in 1994-96, water in 2013 and 2019</div></div>
+ <div class="bw-card" id="card-pasture"><div class="bw-card-l">Pasture in land records, share of district, 2011</div><div class="bw-big"><span data-draw="c-past" data-source="records" data-field="pasture_pct" data-where="period=2011">—</span>%</div><div class="bw-card-l">It was <span data-draw="c-past0" data-source="records" data-field="pasture_pct" data-where="period=1960-61">—</span>% in 1960-61</div></div>
+</div>
+
+<h2 class="bw-h2" id="bodies-h">Every water body, 1972 to 2021</h2>
+<p class="bw-sub">Pick a water body from the map or the table. Area is the largest water spread a satellite saw in that year. A dry year looks small, so read the wet-year columns for size then and now.</p>
+<div class="bw-ctl">
+ <label>Search name or village<input class="bw-input" id="bw-q" type="search" placeholder="Lodha"></label>
+ <label>Status<select class="dash-select" id="bw-status" aria-label="Status">
+  <option value="">All</option>
+  <option value="present since 1970s">Present since 1970s</option>
+  <option value="shrunk by half or more since 1975-76">Shrunk by half or more since 1975-76</option>
+  <option value="built 1977-1994">Appeared 1977 to 1994</option>
+  <option value="new since mid-1990s">New since mid-1990s</option>
+  <option value="small or unclear before 1989">Small or unclear before 1989</option>
+  <option value="river">River stretch</option>
+  <option value="large reservoir">Large reservoir</option>
+ </select></label>
+</div>
+<div class="bw-two">
+ <div>
+  <div class="bw-chart" id="bodies-map" data-draw="bmap" data-source="bodies"></div>
+  <div class="bw-scroll"><table class="bw-table" id="bodies-table" data-source="bodies" data-row-key="id">
+   <thead><tr><th data-field="label">Water body</th><th data-field="tehsil">Tehsil</th><th class="bw-num" data-field="wet_1975_76">1975-76, ha</th><th class="bw-num" data-field="wet_1994_96">1994/96, ha</th><th class="bw-num" data-field="wet_2013_19">2013/19, ha</th></tr></thead>
+   <tbody data-draw="btable"></tbody>
+  </table></div>
+ </div>
+ <div id="body-detail">
+  <h3 class="bw-name" data-draw="bname" data-source="bodies">—</h3>
+  <p class="bw-meta" data-draw="bmeta" data-source="bodies">—</p>
+  <div class="bw-chart" id="body-chart" data-draw="bchart" data-source="body_year"></div>
+  <p class="bw-sub">Solid line: largest water spread seen in the year, from 30 m Landsat. Dashed line: April and May. Dots: 1972 to 1987, from the older 60 m sensor, with a bar for the likely range.</p>
+ </div>
+</div>
+
+<h2 class="bw-h2" id="villages-h">Villages in motion, 1990 to 2021</h2>
+<p class="bw-sub">Each bubble is a village. Size is population in 2011. Colour is the tehsil. Press play to watch land cover and water move. Land-record and tribal-share axes are from 2011 and stay fixed.</p>
+<div class="bw-ctl">
+ <label>Across<select class="dash-select" id="bw-x" aria-label="Horizontal axis">
+  <option value="forest_pct" selected>Forest cover, % of village (satellite)</option>
+  <option value="shrub_pct">Shrub land, % of village (satellite)</option>
+  <option value="crop_pct">Cropland, % of village (satellite)</option>
+  <option value="water_pct">Water spread, % of village (satellite)</option>
+  <option value="st">Scheduled Tribe share of population, % (2011)</option>
+  <option value="commons">Pasture and culturable waste in records, % (2011)</option>
+  <option value="recforest">Forest in land records, % (2011)</option>
+ </select></label>
+ <label>Up<select class="dash-select" id="bw-y" aria-label="Vertical axis">
+  <option value="forest_pct">Forest cover, % of village (satellite)</option>
+  <option value="shrub_pct">Shrub land, % of village (satellite)</option>
+  <option value="crop_pct" selected>Cropland, % of village (satellite)</option>
+  <option value="water_pct">Water spread, % of village (satellite)</option>
+  <option value="st">Scheduled Tribe share of population, % (2011)</option>
+  <option value="commons">Pasture and culturable waste in records, % (2011)</option>
+  <option value="recforest">Forest in land records, % (2011)</option>
+ </select></label>
+ <button class="bw-btn" id="bw-play" type="button" aria-pressed="false">Play or pause</button>
+ <input class="bw-range" id="bw-year" type="range" min="0" max="23" step="1" value="23" aria-label="Year">
+ <span class="bw-year" data-draw="gyear">—</span>
+</div>
+<div class="bw-chart" id="villages-chart" data-draw="gap" data-source="village_year villages"></div>
+
+<h2 class="bw-h2" id="district-h">The district as a whole</h2>
+<div class="bw-two">
+ <div>
+  <h3 class="bw-h3" id="dwater-h">Tank water follows the rain</h3>
+  <p class="bw-sub">Line: water spread of all tanks, in hectares, without the Mahi Bajaj Sagar and Kadana reservoirs and without rivers. Bars: rainfall in the year, in millimetres.</p>
+  <div class="bw-chart" id="district-water" data-draw="dwater" data-source="district"></div>
+ </div>
+ <div>
+  <h3 class="bw-h3" id="dland-h">Land cover seen from satellite</h3>
+  <p class="bw-sub">Hectares in each class, from the GLC_FCS30D land cover maps. The rise in forest after 2004 comes from this one product. No second source confirms it yet.</p>
+  <div class="bw-chart" id="district-land" data-draw="dland" data-source="district"></div>
+ </div>
+</div>
+
+<h3 class="bw-h3" id="records-h">What the land records say, 1960-61 to 2011</h3>
+<p class="bw-sub">Share of district land in each revenue class, in per cent. Barren land and pasture shrank. Land under the plough and land classed as forest grew. The district lost Peepalkhoont tehsil in 2008, so compare shares and not hectares.</p>
+<div class="bw-wide"><table class="bw-table" id="records-table" data-source="records" data-row-key="period">
+ <thead><tr><th data-field="period">Year</th><th class="bw-num" data-field="forest_pct">Forest</th><th class="bw-num" data-field="pasture_pct">Pasture</th><th class="bw-num" data-field="culturable_waste_pct">Culturable waste</th><th class="bw-num" data-field="barren_pct">Barren</th><th class="bw-num" data-field="fallow_pct">Fallow</th><th class="bw-num" data-field="net_sown_pct">Net sown</th><th data-field="source">Source</th></tr></thead>
+ <tbody data-draw="rtable"></tbody>
+</table></div>
+
+<h3 class="bw-h3" id="forest-h">Forest area depends on who measures it</h3>
+<p class="bw-sub">Four sources, four answers. Banswara's teak forest is open and drops its leaves, so a strict canopy rule sees almost none of it. The land records count land held by the Forest Department, with or without trees.</p>
+<div class="bw-wide"><table class="bw-table" id="forest-table" data-source="forest" data-row-key="measure,year">
+ <thead><tr><th data-field="measure">Measure</th><th class="bw-num" data-field="year">Year</th><th class="bw-num" data-field="hectares">Hectares</th><th data-field="basis">Basis</th></tr></thead>
+ <tbody data-draw="ftable"></tbody>
+</table></div>
+
+<details class="bw-notes" id="notes"><summary>How these numbers were made, and where they are weak</summary>
+<p>Water from 1989 to 2021 comes from the JRC Global Surface Water maps, built on 30 m Landsat images. The archive holds no usable images of Banswara for 1984 to 1988. Water for 1972, 1975, 1976, 1980 and 1987 was mapped for this page from Landsat MSS scenes at 60 m. That method was tested by blurring a 1996 image to 60 m. It came within 5 to 10 per cent of the 30 m map for tanks of all sizes. Tanks under 5 hectares are too small for the old sensor.</p>
+<p>Satellites see open water only. A tank covered in lotus or water hyacinth reads as smaller than it is. Tanks fed by the Mahi canals fill in winter, so the yearly figure takes the largest spread seen in any month.</p>
+<p>Only 24 water bodies carry a checked name. The rest are named by the village they sit in. The file water_bodies.csv has a label column that a local person can correct.</p>
+<p>Land records before 2001 are district totals read from printed census handbooks and the 1974 Gazetteer. Village land classes are from the Census 2011 Village Directory. Revenue of the land and forest departments is not on this page. No open source gives it by district.</p>
+</details>
+<p class="bw-foot">Data and code: <a href="https://github.com/joshijeet02/banswara-water-forest-commons">github.com/joshijeet02/banswara-water-forest-commons</a>. Sources: JRC Global Surface Water (EC JRC/Google), Landsat (USGS/NASA), GLC_FCS30D land cover, CHIRPS v3 rainfall, Census of India handbooks and village directories, Rajasthan District Gazetteer 1974, DataMeet village boundaries, OpenStreetMap contributors. Built December 2026.</p>
+</div>
+<script src="d3.min.js"></script>
+<script src="shim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
