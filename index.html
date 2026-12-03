@@ -72,6 +72,8 @@ select.dash-select{font:inherit;color:var(--color-fg);background-color:var(--col
 .bw-legbtn{background:none;border:0;padding:2px 0;font:inherit;color:inherit;cursor:pointer}
 .bw-table td.bw-num{white-space:nowrap}
 #bodies-table th,#bodies-table td{padding-left:6px;padding-right:6px}
+.bw-story{margin:10px 0 14px;padding:10px 14px;border-left:3px solid var(--cds-chart-1,#3b7dd8);background:rgba(0,0,0,.03);font-size:1.02rem;line-height:1.55;max-width:60ch}
+.bw-story:empty{display:none}
 </style>
 <div class="bw">
 <p class="bw-kicker">Water, forest and commons in the tribal districts of south Rajasthan</p>
@@ -123,9 +125,10 @@ select.dash-select{font:inherit;color:var(--color-fg);background-color:var(--col
  <div id="body-detail">
   <h3 class="bw-name" data-draw="bname" data-source="bodies">—</h3>
   <p class="bw-meta" data-draw="bmeta" data-source="bodies">—</p>
-  <div class="bw-cards bw-then" data-draw="bstats" data-source="bodies"></div>
+  <p class="bw-story" data-draw="bstory" data-source="bodies body_year"></p>
+  <div class="bw-cards bw-then" data-draw="bstats" data-source="bodies body_year"></div>
   <div class="bw-chart" id="body-chart" data-draw="bchart" data-source="body_year"></div>
-  <p class="bw-sub">Solid line: largest water spread seen in the year, from 30 m Landsat. Dashed line: April and May. Dots: 1972 to 1987, from the older 60 m sensor, with a bar for the likely range.</p>
+  <p class="bw-sub">How to read the chart. Blue line: how far the water spread each year. Grey dashed line: what was left by April and May. Dots: older and rougher readings from 1972 to 1987, with a bar for the likely range.</p>
  </div>
 </div>
 
@@ -196,8 +199,8 @@ select.dash-select{font:inherit;color:var(--color-fg);background-color:var(--col
 <p class="bw-foot">Data and code: <a href="https://github.com/joshijeet02/banswara-water-forest-commons">github.com/joshijeet02/banswara-water-forest-commons</a>. Sources: JRC Global Surface Water (EC JRC/Google), Landsat (USGS/NASA), GLC_FCS30D land cover, CHIRPS v3 rainfall, Census of India handbooks and village directories, Rajasthan District Gazetteer 1974, DataMeet village boundaries, OpenStreetMap contributors. Built December 2026.</p>
 </div>
 <script src="d3.min.js"></script>
-<script src="shim.js?v=7"></script>
-<script src="app.js?v=7"></script>
-<script src="search.js?v=7"></script>
+<script src="shim.js?v=8"></script>
+<script src="app.js?v=8"></script>
+<script src="search.js?v=8"></script>
 </body>
 </html>

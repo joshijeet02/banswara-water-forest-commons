@@ -61,7 +61,7 @@
     if (cache.bodies && cache.bodiesN === r.length) return cache.bodies;
     cache.bodiesN = r.length;
     cache.bodies = r.map(function (d) {
-      return { id: d.id, label: d.label || d.id, village: d.village || '', tehsil: d.tehsil || '', status: d.status || '', basis: d.name_basis || '', gaz: d.gaz_year || '', foot: num(d.footprint_ha), lon: num(d.lon), lat: num(d.lat), a75: num(d.wet_1975_76), a94: num(d.wet_1994_96), a13: num(d.wet_2013_19), lo: num(d.wet_1975_76_low), hi: num(d.wet_1975_76_high) };
+      return { id: d.id, label: d.label || d.id, village: d.village || '', tehsil: d.tehsil || '', status: d.status || '', basis: d.name_basis || '', gaz: d.gaz_year || '', foot: num(d.footprint_ha), lon: num(d.lon), lat: num(d.lat), a75: num(d.wet_1975_76), a94: num(d.wet_1994_96), a13: num(d.wet_2013_19), lo: num(d.wet_1975_76_low), hi: num(d.wet_1975_76_high), ty: num(d.typical_2010s), su10: num(d.summer_2010s), river: d.river || '', note: d.local_note || '' };
     }).sort(function (a, b) { return b.foot - a.foot; });
     return cache.bodies;
   }
@@ -73,7 +73,7 @@
     if (S.q) { var q = S.q.toLowerCase(); if ((b.label + ' ' + b.village + ' ' + b.tehsil).toLowerCase().indexOf(q) < 0) return false; }
     return true;
   }
-  function pick(id) { S.body = id; ['btable', 'bmap', 'bname', 'bmeta', 'bchart', 'bstats'].forEach(function (n) { dash.draw(n); }); }
+  function pick(id) { S.body = id; ['btable', 'bmap', 'bname', 'bmeta', 'bstory', 'bchart', 'bstats'].forEach(function (n) { dash.draw(n); }); }
   window.bwPick = pick;
   function pickLink(id) { pick(id); try { history.replaceState(null, '', location.pathname + location.search + '#b=' + id); } catch (e) {} }
 
@@ -126,7 +126,8 @@
   });
   dash.draw('bstats', function (el) {
     var b = current(); if (!b) { el.replaceChildren(); return; }
-    var items = [['Wet years 1975-76', isFinite(b.a75) ? ha(b.a75) + ' ha' : 'no reading', isFinite(b.a75) ? 'likely ' + ha(b.lo) + ' to ' + ha(b.hi) : 'too small or not seen'], ['Wet years 1994 and 1996', ha(b.a94) + (isFinite(b.a94) ? ' ha' : ''), ''], ['Wet years 2013 and 2019', ha(b.a13) + (isFinite(b.a13) ? ' ha' : ''), chg(b) ? (chg(b) === 'filled later' ? 'filled after 1976' : chg(b) + ' since 1975-76') : '']];
+    var hid = hidden(b);
+    var items = [['Wet years 1975-76', isFinite(b.a75) ? ha(b.a75) + ' ha' : 'no reading', isFinite(b.a75) ? 'likely ' + ha(b.lo) + ' to ' + ha(b.hi) : 'too small or not seen'], ['Wet years 1994 and 1996', isFinite(b.a94) ? ha(b.a94) + ' ha' : (hid ? 'no full reading' : ha(b.a94)), ''], ['Wet years 2013 and 2019', isFinite(b.a13) ? ha(b.a13) + ' ha' : (hid ? 'no full reading' : ha(b.a13)), !isFinite(b.a13) && hid ? '' : chg(b) ? (chg(b) === 'filled later' ? 'filled after 1976' : chg(b) + ' since 1975-76') : '']];
     el.replaceChildren.apply(el, items.map(function (it) { var c = document.createElement('div'); c.className = 'bw-card bw-stat'; [['bw-card-l', it[0]], ['bw-big bw-big-s', it[1]], ['bw-card-l', it[2]]].forEach(function (p) { var d = document.createElement('div'); d.className = p[0]; d.textContent = p[1]; c.appendChild(d); }); return c; }));
   });
   dash.draw('movers', function (el) {
@@ -141,6 +142,50 @@
     el.replaceChildren(mk('Lost the most water spread', down), mk('Gained the most water spread', up));
   });
   function current() { var B = bodies(); if (!B) return null; return B.filter(function (b) { return b.id === S.body; })[0] || B.filter(function (b) { return b.status !== 'river' && b.status !== 'large reservoir'; })[0] || B[0]; }
+
+  function hidden(b) { var s = series(b.id); if (!s) return false; var tm = s.filter(function (d) { return !d.mss; }); return tm.length > 0 && tm.filter(function (d) { return isFinite(d.v); }).length < tm.length / 2 && tm.some(function (d) { return isFinite(d.on); }); }
+  function story(b) {
+    var own = !/^(Water body|River stretch)/.test(b.label), nm = own ? b.label : 'This water body', out = [];
+    var A = isFinite(b.a75) ? ha(b.a75) + ' hectares' : '', N = isFinite(b.a13) ? ha(b.a13) + ' hectares' : '', p = (isFinite(b.a75) && isFinite(b.a13) && b.a75 >= 1) ? 100 * (b.a13 - b.a75) / b.a75 : NaN;
+    var late = isFinite(b.a75) && isFinite(b.a13) && b.a75 < 0.3 * b.a13;
+    if (hidden(b)) {
+      if (isFinite(b.a75) && b.a75 >= 1) out.push(nm + ' showed ' + A + ' of open water in 1975-76.');
+      var rec = d3.max(series(b.id) || [], function (d) { return d.year >= 2010 && isFinite(d.on) ? d.on : NaN; });
+      out.push((out.length ? 'For most later years' : 'For most years') + ' the satellite has no full reading here, only a part reading in October and November.');
+      if (b.note) out.push(b.note);
+      else if (isFinite(b.a75) && b.a75 >= 3 && isFinite(rec) && rec < 0.6 * b.a75) out.push('Those part readings stay well below the 1970s figure. Either it holds less water now, or weeds and lotus cover part of it. A satellite cannot see water under plants.');
+      else if (isFinite(rec)) out.push('The largest of those since 2010 is ' + ha(rec) + ' hectares.');
+      return out.join(' ');
+    }
+    if (b.status === 'river' && b.foot >= 2000) {
+      out.push('This is the backwater of a reservoir on the ' + (b.river ? b.river + ' ' : '') + 'river.' + (A && N ? ' It spread over ' + A + ' in the wet years of 1975-76 and ' + N + ' in 2013 and 2019.' : ''));
+      return out.join(' ');
+    }
+    if (b.status === 'river') {
+      out.push('This is a stretch of the ' + (b.river ? b.river + ' ' : '') + 'river. A satellite sees only the standing pools of a river.');
+      if (A && N) out.push('It saw ' + A + ' of water here in the wet years of 1975-76 and ' + N + ' in 2013 and 2019.');
+      return out.join(' ');
+    }
+    if (b.status === 'large reservoir') out.push(nm + ' is a large reservoir.' + (late && N ? ' It filled after 1976 and now spreads over ' + N + ' in a wet year.' : (N ? ' In a wet year it spreads over ' + N + '.' : '')));
+    else if (b.status.indexOf('built 1977') === 0) out.push(nm + ' was not here in 1975-76. It was built or filled between 1977 and 1994.' + (N ? ' In a wet year it now spreads over ' + N + '.' : ''));
+    else if (b.status.indexOf('new since') === 0) out.push(nm + ' held no water in the mid-1990s. It is new.' + (N ? ' In a wet year it now spreads over ' + N + '.' : ''));
+    else if (b.status.indexOf('small or unclear') === 0) out.push('The old satellite could not measure ' + (own ? b.label : 'this water body') + ' well before 1989, so its past is unclear.' + (N ? ' In a wet year it now spreads over ' + N + '.' : ''));
+    else if (!isFinite(p)) out.push(N ? nm + ' spreads over ' + N + ' in a wet year. There is no good reading from the 1970s to compare it with.' : nm + ' has no clear reading for recent wet years.');
+    else {
+      var then = A + ' in the wet years of 1975-76', now = N + ' in 2013 and 2019';
+      if (p <= -50) out.push(nm + ' has lost about ' + f0(-p) + '% of its water spread in fifty years. It covered ' + then + ' and ' + now + '. Either it holds less water now, or weeds and lotus cover part of it.' + (b.note ? ' ' + b.note : ''));
+      else if (p <= -20) out.push(nm + ' is smaller than it was fifty years ago. It covered ' + then + ' and ' + now + '. The old reading is rough, so the fall is likely but not certain.');
+      else if (p < 20) out.push(nm + ' is about the size it was fifty years ago. It covered ' + then + ' and ' + now + '.');
+      else out.push(nm + ' is bigger than it was fifty years ago. It covered ' + then + ' and ' + now + '.');
+    }
+    if (isFinite(b.ty) && b.ty >= 1 && isFinite(b.su10)) {
+      if (b.su10 < 0.1 * b.ty) out.push('By April and May it is usually dry.');
+      else if (b.su10 < 0.5 * b.ty) out.push('By April and May it usually shrinks to about ' + ha(b.su10) + ' hectares.');
+      else out.push('It holds most of its water through the summer.');
+    }
+    return out.join(' ');
+  }
+  dash.draw('bstory', function (el) { var b = current(); if (!b || !rows('body_year')) { el.textContent = ''; return; } el.textContent = story(b); });
   text('bname', function () { var b = current(); return b ? b.label : null; });
   text('bmeta', function () {
     var b = current(); if (!b) return null;
@@ -176,7 +221,7 @@
     svg.append('g').selectAll('circle').data(ms).join('circle').attr('cx', function (d) { return x(d.year); }).attr('cy', function (d) { return y(d.v); }).attr('r', 3.5).style('fill', dash.colors[0]);
     var T = tip(el), dot = svg.append('circle').attr('r', 4).style('fill', 'none').style('stroke', 'var(--color-fg)').style('display', 'none');
     var pts = s.filter(function (d) { return isFinite(d.v) || (thin && isFinite(d.on)); });
-    if (thin) { var nt = document.createElement('p'); nt.className = 'bw-sub'; nt.textContent = 'In most years the satellite could not see the whole of this water body, often because plants cover the water. The thin line is its October and November reading, which is a low estimate.'; el.appendChild(nt); }
+    if (thin) { var nt = document.createElement('p'); nt.className = 'bw-sub'; nt.textContent = 'Thin line: the part reading from October and November, a low estimate.'; el.appendChild(nt); }
     svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', w - m.l - m.r).attr('height', h - m.t - m.b).style('fill', 'transparent')
       .on('pointermove', function (e) {
         if (!pts.length) return; var p = d3.pointer(e, el), sx = d3.pointer(e, svg.node())[0], yr = x.invert(sx);
