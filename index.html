@@ -68,6 +68,7 @@ select.dash-select{font:inherit;color:var(--color-fg);background-color:var(--col
 .bw-stat{padding:10px 12px}.bw-big-s{font-size:var(--cds-font-size-heading)}
 .bw-mover{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg);background:none;border:0;border-bottom:1px solid var(--color-border-line);padding:7px 2px;cursor:pointer}
 .bw-mover:hover{background:var(--color-panel)}.bw-mover .bw-num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bw-check{flex-direction:row !important;align-items:center;gap:6px !important}
 </style>
 <div class="bw">
 <p class="bw-kicker">Water, forest and commons in the tribal districts of south Rajasthan</p>
@@ -150,6 +151,9 @@ select.dash-select{font:inherit;color:var(--color-fg);background-color:var(--col
  <input class="bw-range" id="bw-year" type="range" min="0" max="23" step="1" value="23" aria-label="Year">
  <span class="bw-year" data-draw="gyear">—</span>
 </div>
+<div class="bw-ctl"><label>Follow one or more villages<input class="bw-input bw-find" id="bw-vq" type="search" placeholder="Type a village name" autocomplete="off"></label><label class="bw-check"><span>Hide the others</span><input type="checkbox" id="bw-only"></label></div>
+<p class="bw-sub">Or click any bubble to follow it. A followed village gets a label and a trail. Click a tehsil in the legend to show only that tehsil.</p>
+<div class="bw-res" data-draw="gsel"></div>
 <div class="bw-chart" id="villages-chart" data-draw="gap" data-source="village_year villages"></div>
 
 <h2 class="bw-h2" id="district-h">The district as a whole</h2>
@@ -189,8 +193,8 @@ select.dash-select{font:inherit;color:var(--color-fg);background-color:var(--col
 <p class="bw-foot">Data and code: <a href="https://github.com/joshijeet02/banswara-water-forest-commons">github.com/joshijeet02/banswara-water-forest-commons</a>. Sources: JRC Global Surface Water (EC JRC/Google), Landsat (USGS/NASA), GLC_FCS30D land cover, CHIRPS v3 rainfall, Census of India handbooks and village directories, Rajasthan District Gazetteer 1974, DataMeet village boundaries, OpenStreetMap contributors. Built December 2026.</p>
 </div>
 <script src="d3.min.js"></script>
-<script src="shim.js?v=4"></script>
-<script src="app.js?v=4"></script>
-<script src="search.js?v=4"></script>
+<script src="shim.js?v=5"></script>
+<script src="app.js?v=5"></script>
+<script src="search.js?v=5"></script>
 </body>
 </html>

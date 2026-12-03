@@ -22,7 +22,7 @@
     onData: function (fn) { fn(); }, params: function () { return {}; }, setParams: function () {}, resetParams: function () {}, setLink: function () {}, refresh: function () {}
   };
   function load(id) {
-    return fetch('data/' + DIST + '/' + FILES[id] + '?v=4').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
+    return fetch('data/' + DIST + '/' + FILES[id] + '?v=5').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
       var rows = d3.csvParse(t); rows.forEach(function (r) { for (var k in r) if (r[k] === '') r[k] = null; });
       store[id] = { status: 'ok', data: rows };
     }).catch(function () { store[id] = { status: id === 'boundary' ? 'ok' : 'error', data: [] }; });
@@ -45,7 +45,7 @@
   }
   window.addEventListener('DOMContentLoaded', function () {
     ready = true; runAll();
-    fetch('data/districts.json?v=4').then(function (r) { return r.json(); }).then(chrome).catch(function () {});
+    fetch('data/districts.json?v=5').then(function (r) { return r.json(); }).then(chrome).catch(function () {});
     Promise.all(Object.keys(FILES).map(function (id) { return load(id).then(runAll); })).then(applyHash);
     var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(runAll, 200); });
   });
