@@ -69,13 +69,16 @@ select.dash-select{font:inherit;color:var(--color-fg);background-color:var(--col
 .bw-mover{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg);background:none;border:0;border-bottom:1px solid var(--color-border-line);padding:7px 2px;cursor:pointer}
 .bw-mover:hover{background:var(--color-panel)}.bw-mover .bw-num{white-space:nowrap;font-variant-numeric:tabular-nums}
 .bw-check{flex-direction:row !important;align-items:center;gap:6px !important}
+.bw-legbtn{background:none;border:0;padding:2px 0;font:inherit;color:inherit;cursor:pointer}
+.bw-table td.bw-num{white-space:nowrap}
+#bodies-table th,#bodies-table td{padding-left:6px;padding-right:6px}
 </style>
 <div class="bw">
 <p class="bw-kicker">Water, forest and commons in the tribal districts of south Rajasthan</p>
 <nav class="bw-nav" id="bw-nav" aria-label="District"></nav>
 <h1 class="bw-h1" id="title"><span class="bw-dname">Banswara</span>: fifty years of talabs, forest and common land</h1>
 <p class="bw-sub">Every number here comes from satellite images since 1972 or from government land records. Search your village, or pick a talab on the map, to see how it has changed.</p>
-<p class="bw-lede" id="takeaway">In wet years the <b data-draw="p-n" data-source="panel" data-field="panel_n" data-row="0">—</b> larger tanks of <span class="bw-dname">Banswara</span> spread over <b data-draw="p-now" data-source="panel" data-field="wet_2013_19" data-row="0">—</b> hectares. The same tanks covered about <b data-draw="p-then" data-source="panel" data-field="wet_1975_76" data-row="0">—</b> hectares in 1975-76. Larger tanks are those of 5 hectares or more. Behind the total, single tanks have grown, shrunk or appeared.</p>
+<p class="bw-lede" id="takeaway">In wet years the <b data-draw="p-n" data-source="panel" data-field="panel_n" data-row="0">—</b> larger tanks of <span class="bw-dname">Banswara</span> spread over <b data-draw="p-now" data-source="panel" data-field="wet_2013_19" data-row="0">—</b> hectares. The same tanks covered about <b data-draw="p-then" data-source="panel" data-field="wet_1975_76" data-row="0">—</b> hectares in 1975-76. Larger tanks are those of 5 hectares or more. Behind the total, single tanks have grown, shrunk or appeared.<span class="bw-hnote"></span></p>
 
 <div class="bw-cards" id="cards">
  <div class="bw-card" id="card-shrunk"><div class="bw-card-l">Tanks that lost half their spread since 1975-76</div><div class="bw-big" data-draw="c-shrunk" data-source="status_counts" data-field="n" data-where="status=shrunk by half or more since 1975-76">—</div><div class="bw-card-l">Wet years compared: 1975-76 against 2013 and 2019</div></div>
@@ -85,17 +88,17 @@ select.dash-select{font:inherit;color:var(--color-fg);background-color:var(--col
 </div>
 
 <h2 class="bw-h2" id="find-h">Find a village or a water body</h2>
-<p class="bw-sub">Type a name. Add the tehsil to narrow it, for example Talwara Banswara. Pick a result to see its people, its land records, its land cover and its water bodies.</p>
+<p class="bw-sub">Type a name. Add the tehsil to narrow it, for example <span class="bw-eg">Talwara Banswara</span>. Pick a result to see its people, its land records, its land cover and its water bodies.</p>
 <div class="bw-ctl"><label>Name<input class="bw-input bw-find" id="bw-find" type="search" placeholder="Village or talab name" autocomplete="off"></label></div>
 <div class="bw-res" id="find-results" data-draw="sres" data-source="villages bodies"></div>
 <div id="village-profile" data-draw="vprof" data-source="villages village_year bodies"></div>
 
 <h2 class="bw-h2" id="movers-h">Which tanks changed most since 1975-76</h2>
-<p class="bw-sub">Wet-year water spread then and now, for tanks of 5 hectares or more. Click one to see it year by year.</p>
+<p class="bw-sub">Wet-year water spread then and now, for tanks of 5 hectares or more. Click one to see it year by year. The 1975-76 figure comes from a coarser 60 m sensor, so read a fall of less than a third with care.</p>
 <div class="bw-two" data-draw="movers" data-source="bodies"></div>
 
 <h2 class="bw-h2" id="bodies-h">Every water body, 1972 to 2021</h2>
-<p class="bw-sub">Each dot is a water body. Bigger dot, bigger talab. Click a dot or a row. Area is the largest water spread a satellite saw in that year.</p>
+<p class="bw-sub">Each dot is a water body. Bigger dot, bigger talab. Click a dot or a row. Area is the largest water spread a satellite saw in that year. The table gives hectares in wet years.</p>
 <div class="bw-ctl">
  <label>Status<select class="dash-select" id="bw-status" aria-label="Status">
   <option value="">All</option>
@@ -113,7 +116,7 @@ select.dash-select{font:inherit;color:var(--color-fg);background-color:var(--col
   <div class="bw-chart" id="bodies-map" data-draw="bmap" data-source="bodies"></div>
   <div class="bw-legend" data-draw="blegend"></div>
   <div class="bw-scroll"><table class="bw-table" id="bodies-table" data-source="bodies" data-row-key="id">
-   <thead><tr><th data-field="label">Water body</th><th data-field="tehsil">Tehsil</th><th class="bw-num" data-field="wet_1975_76">1975-76, ha</th><th class="bw-num" data-field="wet_1994_96">1994/96, ha</th><th class="bw-num" data-field="wet_2013_19">2013/19, ha</th><th class="bw-num">Change</th></tr></thead>
+   <thead><tr><th data-field="label">Water body</th><th data-field="tehsil">Tehsil</th><th class="bw-num" data-field="wet_1975_76">1975-76</th><th class="bw-num" data-field="wet_1994_96">1994/96</th><th class="bw-num" data-field="wet_2013_19">2013/19</th><th class="bw-num">Change</th></tr></thead>
    <tbody data-draw="btable"></tbody>
   </table></div>
  </div>
@@ -193,8 +196,8 @@ select.dash-select{font:inherit;color:var(--color-fg);background-color:var(--col
 <p class="bw-foot">Data and code: <a href="https://github.com/joshijeet02/banswara-water-forest-commons">github.com/joshijeet02/banswara-water-forest-commons</a>. Sources: JRC Global Surface Water (EC JRC/Google), Landsat (USGS/NASA), GLC_FCS30D land cover, CHIRPS v3 rainfall, Census of India handbooks and village directories, Rajasthan District Gazetteer 1974, DataMeet village boundaries, OpenStreetMap contributors. Built December 2026.</p>
 </div>
 <script src="d3.min.js"></script>
-<script src="shim.js?v=5"></script>
-<script src="app.js?v=5"></script>
-<script src="search.js?v=5"></script>
+<script src="shim.js?v=6"></script>
+<script src="app.js?v=6"></script>
+<script src="search.js?v=6"></script>
 </body>
 </html>

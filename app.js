@@ -65,8 +65,8 @@
     }).sort(function (a, b) { return b.foot - a.foot; });
     return cache.bodies;
   }
-  function pctChange(b) { return (isFinite(b.a75) && isFinite(b.a13) && b.a75 >= 3 && b.foot >= 5) ? 100 * (b.a13 - b.a75) / b.a75 : NaN; }
-  function chg(b) { var p = pctChange(b); return isFinite(p) ? (p > 0 ? '+' : '') + f0(p) + '%' : ''; }
+  function pctChange(b) { return (isFinite(b.a75) && isFinite(b.a13) && b.a75 >= 5 && b.foot >= 5) ? 100 * (b.a13 - b.a75) / b.a75 : NaN; }
+  function chg(b) { var p = pctChange(b); return !isFinite(p) ? '' : (p > 500 ? 'filled later' : (p > 0 ? '+' : '') + f0(p) + '%'); }
   function chgClass(b) { var p = pctChange(b); return !isFinite(p) ? '' : (p <= -25 ? 'bw-down' : (p >= 25 ? 'bw-up' : '')); }
   function match(b) {
     if (S.status && b.status !== S.status) return false;
@@ -84,7 +84,7 @@
     if (cur && list.indexOf(cur) < 0 && match(cur)) list.unshift(cur);
     tb.replaceChildren.apply(tb, list.map(function (b) {
       var tr = document.createElement('tr'); tr.className = 'bw-pick' + (b.id === S.body ? ' bw-on' : ''); tr.setAttribute('data-key', b.id); tr.tabIndex = 0;
-      [[b.label, ''], [b.tehsil, ''], [isFinite(b.a75) ? ha(b.a75) : '', 'bw-num'], [isFinite(b.a94) ? ha(b.a94) : '', 'bw-num'], [isFinite(b.a13) ? ha(b.a13) : '', 'bw-num'], [chg(b), 'bw-num ' + chgClass(b)]].forEach(function (c) { var td = document.createElement('td'); td.textContent = c[0]; if (c[1]) td.className = c[1]; tr.appendChild(td); });
+      [[b.label, ''], [b.tehsil, ''], [isFinite(b.a75) ? ha(b.a75) : '\u2013', 'bw-num'], [isFinite(b.a94) ? ha(b.a94) : '\u2013', 'bw-num'], [isFinite(b.a13) ? ha(b.a13) : '\u2013', 'bw-num'], [chg(b), 'bw-num ' + chgClass(b)]].forEach(function (c) { var td = document.createElement('td'); td.textContent = c[0]; if (c[1]) td.className = c[1]; tr.appendChild(td); });
       tr.addEventListener('click', function () { pickLink(b.id); });
       tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') pickLink(b.id); });
       return tr;
@@ -126,7 +126,7 @@
   });
   dash.draw('bstats', function (el) {
     var b = current(); if (!b) { el.replaceChildren(); return; }
-    var items = [['Wet years 1975-76', isFinite(b.a75) ? ha(b.a75) + ' ha' : 'no reading', isFinite(b.a75) ? 'likely ' + ha(b.lo) + ' to ' + ha(b.hi) : 'too small or not seen'], ['Wet years 1994 and 1996', ha(b.a94) + (isFinite(b.a94) ? ' ha' : ''), ''], ['Wet years 2013 and 2019', ha(b.a13) + (isFinite(b.a13) ? ' ha' : ''), chg(b) ? chg(b) + ' since 1975-76' : '']];
+    var items = [['Wet years 1975-76', isFinite(b.a75) ? ha(b.a75) + ' ha' : 'no reading', isFinite(b.a75) ? 'likely ' + ha(b.lo) + ' to ' + ha(b.hi) : 'too small or not seen'], ['Wet years 1994 and 1996', ha(b.a94) + (isFinite(b.a94) ? ' ha' : ''), ''], ['Wet years 2013 and 2019', ha(b.a13) + (isFinite(b.a13) ? ' ha' : ''), chg(b) ? (chg(b) === 'filled later' ? 'filled after 1976' : chg(b) + ' since 1975-76') : '']];
     el.replaceChildren.apply(el, items.map(function (it) { var c = document.createElement('div'); c.className = 'bw-card bw-stat'; [['bw-card-l', it[0]], ['bw-big bw-big-s', it[1]], ['bw-card-l', it[2]]].forEach(function (p) { var d = document.createElement('div'); d.className = p[0]; d.textContent = p[1]; c.appendChild(d); }); return c; }));
   });
   dash.draw('movers', function (el) {
@@ -214,7 +214,7 @@
   }
   dash.draw('gap', function (el) {
     var V = vdata(); if (!V) { msg(el, ['villages', 'village_year']); cache.gsvg = null; return; }
-    var w = Math.max(280, el.clientWidth || 600), h = Math.round(Math.max(320, Math.min(540, w * 0.62))), m = { t: 14, r: 16, b: 40, l: 50 };
+    var w = Math.max(280, el.clientWidth || 600), h = Math.round(Math.max(320, Math.min(540, w * 0.62))), m = { t: 24, r: 16, b: 40, l: 50 };
     var yr = gyear(V), kx = S.x, ky = S.y;
     S.sel = S.sel || new Set(); S.teh = S.teh || new Set();
     var sig = [w, kx, ky, Array.from(S.teh).join(',')].join('|');
@@ -224,14 +224,15 @@
     var color = function (t) { var i = V.tehsils.indexOf(t); return dash.colors[(i < 0 ? 0 : i) % dash.colors.length]; };
     if (!cache.gsvg || cache.gsig !== sig || !el.querySelector('svg')) {
       el.replaceChildren();
-      var svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + w + ' ' + h).attr('role', 'img').attr('aria-label', 'Bubble chart of Banswara villages by year');
+      var lg = document.createElement('div'); lg.className = 'bw-legend bw-gleg';
+      V.tehsils.forEach(function (t) { var on = !S.teh.size || S.teh.has(t); var b = document.createElement('button'); b.type = 'button'; b.className = 'bw-leg bw-legbtn'; b.style.opacity = on ? 1 : 0.4; b.setAttribute('aria-pressed', S.teh.has(t) ? 'true' : 'false'); var d = document.createElement('i'); d.style.background = color(t); b.appendChild(d); b.appendChild(document.createTextNode(t)); b.addEventListener('click', function () { if (S.teh.has(t)) S.teh.delete(t); else S.teh.add(t); dash.draw('gap'); }); lg.appendChild(b); });
+      el.appendChild(lg);
+      var svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + w + ' ' + h).attr('role', 'img').attr('aria-label', 'Bubble chart of villages by year');
       svg.append('g').attr('class', 'bw-grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y).attr('y2', y);
       svg.append('g').attr('class', 'bw-axis').attr('transform', 'translate(0,' + (h - m.b) + ')').call(d3.axisBottom(x).ticks(w < 420 ? 4 : 8));
       svg.append('g').attr('class', 'bw-axis').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).ticks(5)).call(function (g) { g.select('.domain').remove(); });
       svg.append('text').attr('x', w - m.r).attr('y', h - 6).attr('text-anchor', 'end').text(IND[kx].label);
       svg.append('text').attr('x', 4).attr('y', 10).text(IND[ky].label);
-      var lg = svg.append('g').attr('transform', 'translate(' + (w - m.r - 110) + ',' + (m.t + 14) + ')');
-      V.tehsils.forEach(function (t, i) { var on = !S.teh.size || S.teh.has(t); var gI = lg.append('g').style('cursor', 'pointer').style('opacity', on ? 1 : 0.35).on('click', function () { if (S.teh.has(t)) S.teh.delete(t); else S.teh.add(t); dash.draw('gap'); }); gI.append('rect').attr('x', -4).attr('y', i * 15 - 12).attr('width', 120).attr('height', 15).style('fill', 'transparent'); gI.append('circle').attr('cx', 4).attr('cy', i * 15 - 4).attr('r', 4).style('fill', color(t)); gI.append('text').attr('x', 13).attr('y', i * 15).text(t); });
       svg.append('g').attr('class', 'bw-dots'); svg.append('g').attr('class', 'bw-sel').style('pointer-events', 'none');
       cache.gsvg = svg; cache.gsig = sig; cache.gtip = tip(el);
     }
