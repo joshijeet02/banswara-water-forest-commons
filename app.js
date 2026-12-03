@@ -71,6 +71,7 @@
     return true;
   }
   function pick(id) { S.body = id; ['btable', 'bmap', 'bname', 'bmeta', 'bchart'].forEach(function (n) { dash.draw(n); }); }
+  window.bwPick = pick;
 
   dash.draw('btable', function (tb) {
     var B = bodies(); if (!B) { tb.replaceChildren(); return; }

@@ -49,6 +49,14 @@ select.dash-select{font:inherit;color:var(--color-fg);background-color:var(--col
 .bw-err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
 .bw-notes{margin-top:var(--cds-gap-xl);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);max-width:90ch;line-height:1.5}
 .bw-notes summary{cursor:pointer;color:var(--color-fg)}
+.bw-res{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 var(--cds-gap-md)}
+.bw-chip{font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.bw-chip-on{border-color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.bw-find{min-width:260px}
+.bw-prof{margin-bottom:var(--cds-gap-md)}
+.bw-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md);margin:var(--cds-gap-sm) 0}
+.bw-fact-v{font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium)}
+.bw-chart-s{min-height:200px}
 </style>
 <div class="bw">
 <h1 class="bw-h1" id="title">Banswara: water bodies, forest and commons</h1>
@@ -60,6 +68,12 @@ select.dash-select{font:inherit;color:var(--color-fg);background-color:var(--col
  <div class="bw-card" id="card-new"><div class="bw-card-l">Water bodies new since the mid-1990s</div><div class="bw-big" data-draw="c-new" data-source="status_counts" data-field="n" data-where="status=new since mid-1990s">—</div><div class="bw-card-l">No water in 1994-96, water in 2013 and 2019</div></div>
  <div class="bw-card" id="card-pasture"><div class="bw-card-l">Pasture in land records, share of district, 2011</div><div class="bw-big"><span data-draw="c-past" data-source="records" data-field="pasture_pct" data-where="period=2011">—</span>%</div><div class="bw-card-l">It was <span data-draw="c-past0" data-source="records" data-field="pasture_pct" data-where="period=1960-61">—</span>% in 1960-61</div></div>
 </div>
+
+<h2 class="bw-h2" id="find-h">Find a village or a water body</h2>
+<p class="bw-sub">Type a name. Add the tehsil to narrow it, as in Talwara Banswara. Pick a result to see its people, its land records, its land cover and its water bodies.</p>
+<div class="bw-ctl"><label>Name<input class="bw-input bw-find" id="bw-find" type="search" placeholder="Talwara Banswara" autocomplete="off"></label></div>
+<div class="bw-res" id="find-results" data-draw="sres" data-source="villages bodies"></div>
+<div id="village-profile" data-draw="vprof" data-source="villages village_year bodies"></div>
 
 <h2 class="bw-h2" id="bodies-h">Every water body, 1972 to 2021</h2>
 <p class="bw-sub">Pick a water body from the map or the table. Area is the largest water spread a satellite saw in that year. A dry year looks small, so read the wet-year columns for size then and now.</p>
@@ -158,5 +172,6 @@ select.dash-select{font:inherit;color:var(--color-fg);background-color:var(--col
 <script src="d3.min.js"></script>
 <script src="shim.js"></script>
 <script src="app.js"></script>
+<script src="search.js"></script>
 </body>
 </html>
