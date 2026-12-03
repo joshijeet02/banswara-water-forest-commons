@@ -2,7 +2,7 @@
   var num = function (v) { return (v == null || v === '') ? NaN : +v; };
   var f0 = d3.format(',.0f'), f1 = d3.format(',.1f');
   var ha = function (v) { return !isFinite(v) ? 'no reading' : (Math.abs(v) >= 100 ? f0(v) : f1(v)); };
-  var S = window.bwState = { body: 'BW0085', q: '', status: '', x: 'forest_pct', y: 'crop_pct', yi: 23, timer: null };
+  var S = window.bwState = { body: 'BW0085', q: '', status: '', x: 'st', y: 'forest_pct', yi: 23, timer: null };
   var cache = {};
   function rows(id) { var d = dash.data(id); return d.status === 'ok' ? d.data : null; }
   function failed(id) { var s = dash.data(id).status; return s === 'error' || s === 'missing'; }
@@ -65,13 +65,17 @@
     }).sort(function (a, b) { return b.foot - a.foot; });
     return cache.bodies;
   }
+  function pctChange(b) { return (isFinite(b.a75) && isFinite(b.a13) && b.a75 >= 3 && b.foot >= 5) ? 100 * (b.a13 - b.a75) / b.a75 : NaN; }
+  function chg(b) { var p = pctChange(b); return isFinite(p) ? (p > 0 ? '+' : '') + f0(p) + '%' : ''; }
+  function chgClass(b) { var p = pctChange(b); return !isFinite(p) ? '' : (p <= -25 ? 'bw-down' : (p >= 25 ? 'bw-up' : '')); }
   function match(b) {
     if (S.status && b.status !== S.status) return false;
     if (S.q) { var q = S.q.toLowerCase(); if ((b.label + ' ' + b.village + ' ' + b.tehsil).toLowerCase().indexOf(q) < 0) return false; }
     return true;
   }
-  function pick(id) { S.body = id; ['btable', 'bmap', 'bname', 'bmeta', 'bchart'].forEach(function (n) { dash.draw(n); }); }
+  function pick(id) { S.body = id; ['btable', 'bmap', 'bname', 'bmeta', 'bchart', 'bstats'].forEach(function (n) { dash.draw(n); }); }
   window.bwPick = pick;
+  function pickLink(id) { pick(id); try { history.replaceState(null, '', location.pathname + location.search + '#b=' + id); } catch (e) {} }
 
   dash.draw('btable', function (tb) {
     var B = bodies(); if (!B) { tb.replaceChildren(); return; }
@@ -80,9 +84,9 @@
     if (cur && list.indexOf(cur) < 0 && match(cur)) list.unshift(cur);
     tb.replaceChildren.apply(tb, list.map(function (b) {
       var tr = document.createElement('tr'); tr.className = 'bw-pick' + (b.id === S.body ? ' bw-on' : ''); tr.setAttribute('data-key', b.id); tr.tabIndex = 0;
-      [[b.label, ''], [b.tehsil, ''], [isFinite(b.a75) ? ha(b.a75) : '', 'bw-num'], [isFinite(b.a94) ? ha(b.a94) : '', 'bw-num'], [isFinite(b.a13) ? ha(b.a13) : '', 'bw-num']].forEach(function (c) { var td = document.createElement('td'); td.textContent = c[0]; if (c[1]) td.className = c[1]; tr.appendChild(td); });
-      tr.addEventListener('click', function () { pick(b.id); });
-      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') pick(b.id); });
+      [[b.label, ''], [b.tehsil, ''], [isFinite(b.a75) ? ha(b.a75) : '', 'bw-num'], [isFinite(b.a94) ? ha(b.a94) : '', 'bw-num'], [isFinite(b.a13) ? ha(b.a13) : '', 'bw-num'], [chg(b), 'bw-num ' + chgClass(b)]].forEach(function (c) { var td = document.createElement('td'); td.textContent = c[0]; if (c[1]) td.className = c[1]; tr.appendChild(td); });
+      tr.addEventListener('click', function () { pickLink(b.id); });
+      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') pickLink(b.id); });
       return tr;
     }));
   });
@@ -91,11 +95,17 @@
     var B = bodies(); if (!B) { msg(el, ['bodies']); return; }
     el.replaceChildren();
     var w = Math.max(260, el.clientWidth || 400), k = Math.cos(23.5 * Math.PI / 180);
-    var lon = d3.extent(B, function (b) { return b.lon; }), lat = d3.extent(B, function (b) { return b.lat; });
+    var bd0 = rows('boundary') || [], all = B.map(function (b) { return [b.lon, b.lat]; }).concat(bd0.map(function (d) { return [+d.lon, +d.lat]; }));
+    var lon = d3.extent(all, function (p) { return p[0]; }), lat = d3.extent(all, function (p) { return p[1]; });
     var h = Math.round(w * (lat[1] - lat[0]) / ((lon[1] - lon[0]) * k)) + 20;
     var x = d3.scaleLinear().domain(lon).range([14, w - 14]), y = d3.scaleLinear().domain(lat).range([h - 14, 14]);
     var r = d3.scaleSqrt().domain([1, 13000]).range([2.2, 30]).clamp(true);
     var svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + w + ' ' + h).attr('role', 'img').attr('aria-label', 'Map of water bodies in Banswara district, sized by area and coloured by status');
+    var bd = rows('boundary');
+    if (bd && bd.length) {
+      var parts = d3.group(bd, function (d) { return d.part; });
+      parts.forEach(function (pts) { svg.append('path').attr('d', d3.line().x(function (d) { return x(+d.lon); }).y(function (d) { return y(+d.lat); })(pts) + 'Z').style('fill', 'none').style('stroke', 'var(--cds-chart-axis)').style('stroke-width', 1.2); });
+    }
     var T = tip(el);
     svg.selectAll('circle').data(B.slice().sort(function (a, b) { return b.foot - a.foot; })).join('circle')
       .attr('cx', function (b) { return x(b.lon); }).attr('cy', function (b) { return y(b.lat); }).attr('r', function (b) { return r(b.foot); })
@@ -103,20 +113,39 @@
       .style('fill-opacity', function (b) { return match(b) ? 0.75 : 0.08; })
       .style('stroke', function (b) { return b.id === S.body ? 'var(--color-fg)' : 'none'; }).style('stroke-width', 2)
       .style('cursor', 'pointer')
-      .on('click', function (e, b) { pick(b.id); })
+      .on('click', function (e, b) { pickLink(b.id); })
       .on('pointermove', function (e, b) { var p = d3.pointer(e, el); T.show([b.label, b.status, 'Wet years 2013/19: ' + ha(b.a13) + ' ha'], p[0], p[1]); })
       .on('pointerleave', T.hide);
     var sel = B.filter(function (b) { return b.id === S.body; })[0];
     if (sel) svg.append('text').attr('x', Math.min(w - 90, x(sel.lon) + r(sel.foot) + 4)).attr('y', y(sel.lat) + 4).text(sel.label).style('fill', 'var(--color-fg)');
   });
 
-  function current() { var B = bodies(); if (!B) return null; return B.filter(function (b) { return b.id === S.body; })[0] || B[0]; }
+  var LEG = [['present since 1970s', 'Present since 1970s'], ['shrunk by half or more since 1975-76', 'Shrunk by half or more'], ['built 1977-1994', 'Appeared 1977 to 1994'], ['new since mid-1990s', 'New since mid-1990s'], ['river', 'River stretch'], ['large reservoir', 'Large reservoir'], ['small or unclear before 1989', 'Small or unclear']];
+  dash.draw('blegend', function (el) {
+    el.replaceChildren.apply(el, LEG.map(function (l) { var s = document.createElement('span'); s.className = 'bw-leg'; var d = document.createElement('i'); d.style.background = statusColor(l[0]); s.appendChild(d); s.appendChild(document.createTextNode(l[1])); return s; }));
+  });
+  dash.draw('bstats', function (el) {
+    var b = current(); if (!b) { el.replaceChildren(); return; }
+    var items = [['Wet years 1975-76', isFinite(b.a75) ? ha(b.a75) + ' ha' : 'no reading', isFinite(b.a75) ? 'likely ' + ha(b.lo) + ' to ' + ha(b.hi) : 'too small or not seen'], ['Wet years 1994 and 1996', ha(b.a94) + (isFinite(b.a94) ? ' ha' : ''), ''], ['Wet years 2013 and 2019', ha(b.a13) + (isFinite(b.a13) ? ' ha' : ''), chg(b) ? chg(b) + ' since 1975-76' : '']];
+    el.replaceChildren.apply(el, items.map(function (it) { var c = document.createElement('div'); c.className = 'bw-card bw-stat'; [['bw-card-l', it[0]], ['bw-big bw-big-s', it[1]], ['bw-card-l', it[2]]].forEach(function (p) { var d = document.createElement('div'); d.className = p[0]; d.textContent = p[1]; c.appendChild(d); }); return c; }));
+  });
+  dash.draw('movers', function (el) {
+    var B = bodies(); if (!B) { el.replaceChildren(); return; }
+    var L = B.filter(function (b) { return b.status !== 'river' && b.status !== 'large reservoir' && isFinite(pctChange(b)); });
+    var mk = function (title, list) {
+      var box = document.createElement('div'), h = document.createElement('h3'); h.className = 'bw-h3'; h.textContent = title; box.appendChild(h);
+      list.forEach(function (b) { var r = document.createElement('button'); r.type = 'button'; r.className = 'bw-mover'; var n = document.createElement('span'); n.textContent = b.label + (b.tehsil ? ', ' + b.tehsil : ''); var v = document.createElement('span'); v.className = 'bw-num ' + chgClass(b); v.textContent = ha(b.a75) + ' to ' + ha(b.a13) + ' ha (' + chg(b) + ')'; r.appendChild(n); r.appendChild(v); r.addEventListener('click', function () { pickLink(b.id); var t = document.querySelector('#body-detail'); if (t) t.scrollIntoView({ block: 'center' }); }); box.appendChild(r); });
+      return box;
+    };
+    var down = L.slice().sort(function (a, b) { return (a.a13 - a.a75) - (b.a13 - b.a75); }).slice(0, 8), up = L.slice().sort(function (a, b) { return (b.a13 - b.a75) - (a.a13 - a.a75); }).slice(0, 8);
+    el.replaceChildren(mk('Lost the most water spread', down), mk('Gained the most water spread', up));
+  });
+  function current() { var B = bodies(); if (!B) return null; return B.filter(function (b) { return b.id === S.body; })[0] || B.filter(function (b) { return b.status !== 'river' && b.status !== 'large reservoir'; })[0] || B[0]; }
   text('bname', function () { var b = current(); return b ? b.label : null; });
   text('bmeta', function () {
     var b = current(); if (!b) return null;
-    var parts = [b.village ? 'Village ' + b.village : '', b.tehsil ? b.tehsil + ' tehsil' : '', b.status, b.gaz ? 'Listed in the 1974 Gazetteer; completed ' + b.gaz : '', 'Name from: ' + b.basis];
-    var sizes = '1975-76: ' + (isFinite(b.a75) ? ha(b.a75) + ' ha (range ' + ha(b.lo) + ' to ' + ha(b.hi) + ')' : 'no reading') + '. 1994/96: ' + ha(b.a94) + ' ha. 2013/19: ' + ha(b.a13) + ' ha.';
-    return parts.filter(Boolean).join(' · ') + '. ' + sizes;
+    var parts = [b.village ? 'Village ' + b.village : '', b.tehsil ? b.tehsil + ' tehsil' : '', b.status, b.gaz ? 'Listed in the 1974 Gazetteer, completed ' + b.gaz : '', b.basis === 'village location only' ? 'Named here by its village' : ''];
+    return parts.filter(Boolean).join(' · ');
   });
 
   function series(id) {

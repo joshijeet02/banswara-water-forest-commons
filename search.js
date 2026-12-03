@@ -41,7 +41,7 @@
     if (!h.v.length && !h.b.length) { box.appendChild(el('p', 'bw-sub', 'No village or water body matches that.')); return; }
     h.v.forEach(function (v) {
       var b = el('button', 'bw-chip' + (v.code === S.village ? ' bw-chip-on' : ''), v.name + ' · village · ' + v.tehsil); b.type = 'button';
-      b.addEventListener('click', function () { S.village = v.code; dash.draw('sres'); dash.draw('vprof'); }); box.appendChild(b);
+      b.addEventListener('click', function () { S.village = v.code; dash.draw('sres'); dash.draw('vprof'); try { history.replaceState(null, '', location.pathname + location.search + '#v=' + v.code); } catch (e) {} }); box.appendChild(b);
     });
     h.b.forEach(function (w) {
       var b = el('button', 'bw-chip', w.label + ' · water body · ' + w.tehsil); b.type = 'button';
@@ -117,5 +117,6 @@
     box.appendChild(el('p', 'bw-sub', 'Click a row to see that water body year by year.'));
   });
 
+  window.bwOpenVillage = function (code) { S.village = code; dash.draw('vprof'); };
   document.querySelectorAll('#bw-find').forEach(function (n) { n.addEventListener('input', function (e) { S.find = e.target.value.trim(); dash.draw('sres'); }); });
 })();

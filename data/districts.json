@@ -1,0 +1,20 @@
+[
+ {
+  "slug": "banswara",
+  "name": "Banswara",
+  "note": "In Banswara, 24 water bodies carry a checked name from the 1974 Gazetteer or the map. The rest are named by village. Early readings exist for 1972, 1975, 1976, 1980 and 1987.",
+  "records_note": "Barren land and pasture shrank. Land under the plough and land classed as forest grew. The district lost Peepalkhoont tehsil in 2008, so compare shares and not hectares."
+ },
+ {
+  "slug": "dungarpur",
+  "name": "Dungarpur",
+  "note": "In Dungarpur every water body is named by the village it sits in. Local names are not yet added.",
+  "records_note": "Only the 2011 record is loaded for this district so far."
+ },
+ {
+  "slug": "pratapgarh",
+  "name": "Pratapgarh",
+  "note": "In Pratapgarh every water body is named by the village it sits in. Local names are not yet added. The district was formed in 2008.",
+  "records_note": "Only the 2011 record is loaded for this district so far."
+ }
+]

@@ -1,0 +1,7 @@
+measure,year,hectares,basis
+Forest Survey of India; ISFR 2021 forest cover,2021,103377,23.5 m satellite; canopy 10%+ on 1 ha+
+Forest Survey of India; ISFR 2021 scrub,2021,5905,
+GLC_FCS30D land cover; forest classes,1985,132192,30 m Landsat
+GLC_FCS30D land cover; forest classes,2000,141630,30 m Landsat
+GLC_FCS30D land cover; forest classes,2021,147565,30 m Landsat
+Land records; area classed as forest,2011,119729,Census Village Directory
